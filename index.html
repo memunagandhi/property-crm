@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Property Lead Inbox – Advanced UI</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Property Lead Inbox</h1>
+    <div class="toolbar">
+      <button id="addLeadBtn">+ Add Lead</button>
+      <button id="themeToggle">Toggle Dark Mode</button>
+    </div>
+  </header>
+  <main class="container">
+    <section class="lead-list">
+      <h2>Leads</h2>
+      <input type="text" id="search" placeholder="Search leads..." />
+      <table id="leadsTable">
+        <thead>
+          <tr>
+            <th data-key="id" class="sortable">Lead ID ▲▼</th>
+            <th data-key="name" class="sortable">Name ▲▼</th>
+            <th data-key="phone" class="sortable">Phone ▲▼</th>
+            <th data-key="status" class="sortable">Status ▲▼</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="pagination">
+        <button id="prevPage">« Prev</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage">Next »</button>
+      </div>
+    </section>
+    <section class="lead-detail" id="detailPane" hidden>
+      <h2>Lead Details</h2>
+      <div id="detailContent"></div>
+      <button id="closeDetail">Close</button>
+    </section>
+  </main>
+
+  <!-- Add / Edit Lead Modal -->
+  <div id="leadModal" class="modal" hidden>
+    <div class="modal-content">
+      <span class="close" id="modalClose">&times;</span>
+      <h3 id="modalTitle">Add Lead</h3>
+      <form id="leadForm">
+        <label>Lead ID:<input type="text" id="formId" required /></label>
+        <label>Name:<input type="text" id="formName" required /></label>
+        <label>Phone:<input type="text" id="formPhone" required /></label>
+        <label>Status:
+          <select id="formStatus">
+            <option>New</option>
+            <option>Contacted</option>
+            <option>Qualified</option>
+            <option>Closed</option>
+          </select>
+        </label>
+        <label>Notes:<textarea id="formNotes"></textarea></label>
+        <button type="submit" id="saveLead">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

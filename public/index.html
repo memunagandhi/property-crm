@@ -7,12 +7,18 @@
   <style>
     body {font-family: Arial, sans-serif; margin: 20px; background:#f9f9f9;}
     h1 {color:#333;}
-    table {border-collapse: collapse; width: 100%; margin-top:20px;}
+    .filters {display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px;}
+    .filters label {margin:0;}
+    .filters select, .filters input {padding:6px;}
+    table {border-collapse: collapse; width: 100%; margin-top:20px; overflow-x:auto; display:block;}
     th, td {border:1px solid #ccc; padding:8px; text-align:left;}
     th {background:#eee; cursor:pointer;}
     .form-section {margin-top:30px; background:#fff; padding:15px; border:1px solid #ddd;}
     .form-section input, .form-section select, .form-section textarea {width:100%; padding:6px; margin:4px 0;}
     button {padding:6px 12px; margin-top:8px;}
+    @media (max-width:600px) {
+      .filters {flex-direction:column; align-items:stretch;}
+    }
   </style>
 </head>
 <body>
@@ -52,13 +58,18 @@
   </div>
 
   <script>
+    // Railway‑aware API base URL
+    const API_BASE = (typeof process !== 'undefined' && process.env && process.env.RAILWAY_INTERNAL_HOST)
+      ? `https://${process.env.RAILWAY_INTERNAL_HOST}`
+      : '';
+
     async function loadLeads() {
       const status = document.getElementById('statusFilter').value;
       const owner = document.getElementById('ownerFilter').value.trim();
       const params = new URLSearchParams();
       if (status) params.append('status', status);
       if (owner) params.append('owner', owner);
-      const resp = await fetch('/api/leads?' + params.toString());
+      const resp = await fetch(`${API_BASE}/api/leads?` + params.toString());
       const leads = await resp.json();
       const tbody = document.querySelector('#leadsTable tbody');
       tbody.innerHTML = '';
@@ -91,7 +102,7 @@
         owner: document.getElementById('newOwner').value,
         notes: document.getElementById('newNotes').value
       };
-      const resp = await fetch('/api/leads', {
+      const resp = await fetch(`${API_BASE}/api/leads`, {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify(payload)
@@ -101,23 +112,23 @@
 
     async function deleteLead(id) {
       if (!confirm('Delete lead ' + id + '?')) return;
-      const resp = await fetch('/api/leads/' + id, {method: 'DELETE'});
+      const resp = await fetch(`${API_BASE}/api/leads/` + id, {method: 'DELETE'});
       if (resp.ok) { loadLeads(); }
     }
 
     async function editLead(id) {
-      const resp = await fetch('/api/leads/' + id);
+      const resp = await fetch(`${API_BASE}/api/leads/` + id);
       const lead = await resp.json();
       const newStatus = prompt('Enter new status', lead.status);
       const newOwner = prompt('Enter new owner', lead.owner||'');
       const newNotes = prompt('Enter notes', lead.notes||'');
       const update = {status:newStatus, owner:newOwner, notes:newNotes};
-      await fetch('/api/leads/' + id, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(update)});
+      await fetch(`${API_BASE}/api/leads/` + id, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(update)});
       loadLeads();
     }
 
     async function viewLead(id) {
-      const resp = await fetch('/api/leads/' + id);
+      const resp = await fetch(`${API_BASE}/api/leads/` + id);
       const lead = await resp.json();
       alert(JSON.stringify(lead, null, 2));
     }

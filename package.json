@@ -1,0 +1,17 @@
+{
+  "name": "property-lead-inbox",
+  "version": "0.1.0",
+  "description": "Simple Property Lead Inbox web app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "nodemailer": "^6.9.8"
+  }
+}

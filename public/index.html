@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Property Lead Inbox</title>
+  <style>
+    body {font-family: Arial, sans-serif; margin: 20px; background:#f9f9f9;}
+    h1 {color:#333;}
+    table {border-collapse: collapse; width: 100%; margin-top:20px;}
+    th, td {border:1px solid #ccc; padding:8px; text-align:left;}
+    th {background:#eee; cursor:pointer;}
+    .form-section {margin-top:30px; background:#fff; padding:15px; border:1px solid #ddd;}
+    .form-section input, .form-section select, .form-section textarea {width:100%; padding:6px; margin:4px 0;}
+    button {padding:6px 12px; margin-top:8px;}
+  </style>
+</head>
+<body>
+  <h1>Property Lead Inbox</h1>
+
+  <div>
+    <label>Status filter: <select id="statusFilter"><option value="">All</option><option>New</option><option>Contacted</option><option>Qualified</option><option>Closed</option></select></label>
+    <label>Owner filter: <input type="text" id="ownerFilter" placeholder="Owner name"/></label>
+    <button onclick="loadLeads()">Apply Filters</button>
+  </div>
+
+  <table id="leadsTable">
+    <thead>
+      <tr>
+        <th data-col="id">ID</th>
+        <th data-col="name">Name</th>
+        <th data-col="email">Email</th>
+        <th data-col="phone">Phone</th>
+        <th data-col="source">Source</th>
+        <th data-col="status">Status</th>
+        <th data-col="owner">Owner</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="form-section">
+    <h2>Add New Lead</h2>
+    <input type="text" id="newName" placeholder="Name" required />
+    <input type="email" id="newEmail" placeholder="Email" />
+    <input type="text" id="newPhone" placeholder="Phone" />
+    <input type="text" id="newSource" placeholder="Source" />
+    <input type="text" id="newOwner" placeholder="Owner" />
+    <textarea id="newNotes" placeholder="Notes"></textarea>
+    <button onclick="createLead()">Create Lead</button>
+  </div>
+
+  <script>
+    async function loadLeads() {
+      const status = document.getElementById('statusFilter').value;
+      const owner = document.getElementById('ownerFilter').value.trim();
+      const params = new URLSearchParams();
+      if (status) params.append('status', status);
+      if (owner) params.append('owner', owner);
+      const resp = await fetch('/api/leads?' + params.toString());
+      const leads = await resp.json();
+      const tbody = document.querySelector('#leadsTable tbody');
+      tbody.innerHTML = '';
+      leads.forEach(l => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${l.id}</td>
+          <td>${l.name}</td>
+          <td>${l.email||''}</td>
+          <td>${l.phone||''}</td>
+          <td>${l.source||''}</td>
+          <td>${l.status}</td>
+          <td>${l.owner||''}</td>
+          <td>
+            <button onclick="viewLead(${l.id})">View</button>
+            <button onclick="editLead(${l.id})">Edit</button>
+            <button onclick="deleteLead(${l.id})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function createLead() {
+      const payload = {
+        name: document.getElementById('newName').value,
+        email: document.getElementById('newEmail').value,
+        phone: document.getElementById('newPhone').value,
+        source: document.getElementById('newSource').value,
+        owner: document.getElementById('newOwner').value,
+        notes: document.getElementById('newNotes').value
+      };
+      const resp = await fetch('/api/leads', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if (resp.ok) { alert('Lead created'); loadLeads(); }
+    }
+
+    async function deleteLead(id) {
+      if (!confirm('Delete lead ' + id + '?')) return;
+      const resp = await fetch('/api/leads/' + id, {method: 'DELETE'});
+      if (resp.ok) { loadLeads(); }
+    }
+
+    async function editLead(id) {
+      const resp = await fetch('/api/leads/' + id);
+      const lead = await resp.json();
+      const newStatus = prompt('Enter new status', lead.status);
+      const newOwner = prompt('Enter new owner', lead.owner||'');
+      const newNotes = prompt('Enter notes', lead.notes||'');
+      const update = {status:newStatus, owner:newOwner, notes:newNotes};
+      await fetch('/api/leads/' + id, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(update)});
+      loadLeads();
+    }
+
+    async function viewLead(id) {
+      const resp = await fetch('/api/leads/' + id);
+      const lead = await resp.json();
+      alert(JSON.stringify(lead, null, 2));
+    }
+
+    // initial load
+    loadLeads();
+  </script>
+</body>
+</html>
